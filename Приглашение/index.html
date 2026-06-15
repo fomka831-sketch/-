@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Свадьба Никиты и Екатерины</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- Библиотека для анимаций при скролле -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f2ecd9;
+            --text-color: #3f2f1f;
+            --accent-color: #6a6f2b;
+            --light-bg: #ece4d1;
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'Montserrat', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            font-weight: 300;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        section {
+            padding: 100px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .section-title { 
+            font-size: 2.5rem; 
+            margin-bottom: 10px; 
+            color: var(--accent-color);
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards;
+        }
+        .section-subtitle { 
+            font-size: 1rem; 
+            text-transform: uppercase; 
+            letter-spacing: 3px; 
+            margin-bottom: 40px; 
+            color: #666;
+            opacity: 0;
+            animation: fadeInUp 1s ease 0.3s forwards;
+        }
+
+        .envelope-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: transparent;
+        }
+        .overlay-card {
+            width: min(520px, 100%);
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.18);
+            overflow: visible;
+            padding: 40px 30px 30px;
+            transform: translateY(0);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .overlay-message h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4rem;
+            color: #ffffff;
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: fadeInDown 1s ease forwards;
+        }
+        .overlay-message p {
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 1.05rem;
+            letter-spacing: 1.5px;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeInUp 1s ease 0.3s forwards;
+        }
+        .swipe-track {
+            position: relative;
+            width: min(360px, 100%);
+            height: 60px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            animation: fadeIn 1s ease 0.6s forwards;
+            touch-action: none;
+        }
+        .swipe-label {
+            position: relative;
+            z-index: 1;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 0.95rem;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+            text-align: center;
+            pointer-events: none;
+            text-transform: uppercase;
+            line-height: 1;
+            padding: 0 16px;
+        }
+        .swipe-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0;
+            background: rgba(106, 111, 43, 0.35);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+        .swipe-handle {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            z-index: 2;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+            cursor: grab;
+            transition: transform 0.25s ease, left 0.25s ease;
+            transform: translateY(-50%);
+            touch-action: none;
+            will-change: transform;
+        }
+        .swipe-handle:active {
+            transform: translateY(-50%) scale(0.97);
+            cursor: grabbing;
+        }
+        .swipe-handle::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(106, 111, 43, 0.2);
+            animation: pulseButton 2s infinite;
+        }
+        @keyframes pulseButton {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(106, 111, 43, 0.2); }
+            50% { box-shadow: 0 0 0 14px rgba(106, 111, 43, 0.05); }
+        }
+        .envelope-overlay.open .overlay-card {
+            transform: translateY(-50px) scale(0.95);
+            opacity: 0;
+        }
+        .envelope-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        body.overlay-active {
+            overflow: hidden;
+        }
+
+        /* Главный экран с параллакс-эффектом */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4));
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero > * {
+            position: relative;
+            z-index: 2;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: inherit;
+            z-index: 0;
+            animation: zoomIn 20s ease-in-out infinite alternate;
+        }
+        .overlay-photos {
+            /* Скрываем полароидные фото в блоке 1 по запросу */
+            display: none !important;
+        }
+
+        /* Фон блока 1 — загрузите `assets/images/overlay-bg.jpg` в проект */
+        .block-1 {
+            /* Используем загруженное изображение из папки assets/images */
+            background: url('assets/images/5283150975331932502.jpg') center top / cover no-repeat;
+            background-size: cover;
+            background-position: center top;
+            background-attachment: scroll;
+            min-height: 100vh; /* Изменено с 85vh на 100vh для лучшего отображения на мобильных устройствах */
+            position: relative;
+            z-index: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+        }
+        .hero {
+            min-height: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background: transparent;
+            color: var(--text-color);
+            text-align: center;
+            position: relative;
+            overflow: visible;
+            padding: 10px 10px 20px;
+            width: 100%;
+        }
+        .hero::before {
+            content: none;
+        }
+        .hero-image-frame {
+            display: inline-grid;
+            place-items: center;
+            width: min(500px, 85%);
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+            overflow: visible;
+            position: relative;
+            margin-top: 10px;
+        }
+        .hero-image-frame img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            object-fit: contain;
+            background: transparent;
+        }
+        .hero-text {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-family: var(--font-heading);
+        }
+        .hero-text h1 {
+            font-size: 3.8rem;
+            letter-spacing: 2px;
+            color: var(--accent-color);
+            margin: 0;
+            font-family: 'Great Vibes', cursive;
+            font-weight: 400;
+            text-shadow: none;
+            opacity: 0;
+            transform: translateY(30px) scale(0.9);
+            filter: blur(8px);
+            transition: opacity 2s ease, transform 2s ease, filter 2s ease;
+        }
+        .hero-text h1.animated {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+        .hero-text .hero-date {
+            font-size: 1.8rem;
+            color: #6e6a4d;
+            letter-spacing: 3px;
+            font-family: 'Great Vibes', cursive;
+            font-weight: 400;
+            text-transform: none;
+            opacity: 0;
+            transform: translateY(20px);
+            filter: blur(5px);
+            transition: opacity 1.8s ease 0.5s, transform 1.8s ease 0.5s, filter 1.8s ease 0.5s;
+        }
+        .hero-text .hero-date.animated {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .polaroid {
+            position: absolute;
+            width: 200px;
+            background: #f4f3f1;
+            padding: 14px 14px 20px;
+            border-radius: 18px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.22);
+            border: 1px solid rgba(255,255,255,0.85);
+            overflow: hidden;
+        }
+        .polaroid img {
+            width: 100%;
+            display: block;
+            border-radius: 14px;
+            filter: grayscale(100%) contrast(1.05) brightness(0.95);
+            transform: translateZ(0);
+        }
+        .polaroid::after {
+            content: '';
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            right: 12px;
+            height: 16px;
+            background: rgba(255,255,255,0.85);
+            border-radius: 10px;
+        }
+        .polaroid-left { top: 4%; left: 12%; transform: rotate(-9deg); width: 210px; }
+        .polaroid-center { top: 12%; right: 10%; transform: rotate(4deg); width: 225px; }
+        .polaroid-right { bottom: 10%; left: 55%; transform: translateX(-50%) rotate(-5deg); width: 205px; }
+
+        .hero h1 { 
+            font-size: 4.5rem; 
+            margin-bottom: 20px; 
+            text-shadow: none;
+            opacity: 0;
+            animation: fadeInDown 1.5s ease 0.5s forwards;
+            line-height: 1.05;
+            max-width: 760px;
+            word-break: break-word;
+        }
+        .hero .date { 
+            font-size: 1.8rem; 
+            letter-spacing: 8px; 
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeInUp 1.5s ease 1s forwards;
+        }
+        .hero .subtitle {
+            font-size: 1.2rem; 
+            letter-spacing: 3px; 
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeIn 1.5s ease 1.5s forwards;
+        }
+        .hero .scroll-down {
+            position: absolute; 
+            bottom: 30px; 
+            font-size: 0.9rem; 
+            letter-spacing: 2px;
+            opacity: 0;
+            animation: fadeIn 1.5s ease 2s forwards, bounce 2s infinite 2s;
+        }
+
+
+        /* Анимации */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes zoomIn {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        /* Календарь с hover-эффектом */
+        .calendar { 
+            display: flex; 
+            justify-content: center; 
+            gap: 30px; 
+            margin-top: 30px; 
+        }
+        .calendar-day { 
+            padding: 25px; 
+            border: 2px solid #ddd; 
+            width: 130px; 
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+        .calendar-day:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .calendar-day.active { 
+            border-color: var(--accent-color); 
+            background-color: var(--accent-color); 
+            color: white; 
+            transform: scale(1.1);
+            box-shadow: 0 15px 35px rgba(138, 115, 85, 0.3);
+        }
+        .calendar-day .month { font-size: 0.9rem; text-transform: uppercase; }
+        .calendar-day .day { font-family: var(--font-heading); font-size: 2.8rem; font-weight: 600; }
+
+        /* Тайминг с анимацией */
+        .timeline { 
+            margin-top: 40px; 
+            text-align: left; 
+            max-width: 500px; 
+            margin-left: auto; 
+            margin-right: auto; 
+        }
+        .timeline-item { 
+            display: flex; 
+            margin-bottom: 30px; 
+            align-items: flex-start;
+            transition: all 0.3s ease;
+        }
+        .timeline-item:hover {
+            transform: translateX(10px);
+        }
+        .timeline-time { 
+            font-family: var(--font-heading); 
+            font-size: 2rem; 
+            color: var(--accent-color); 
+            min-width: 100px;
+            transition: all 0.3s ease;
+        }
+        .timeline-item:hover .timeline-time {
+            transform: scale(1.1);
+        }
+        .timeline-text { 
+            border-left: 2px solid #ddd; 
+            padding-left: 20px; 
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+        .timeline-item:hover .timeline-text {
+            border-left-color: var(--accent-color);
+        }
+
+        /* Обратный отсчет с пульсацией */
+        .countdown { 
+            display: flex; 
+            justify-content: center; 
+            gap: 20px; 
+            margin-top: 40px; 
+            flex-wrap: wrap; 
+        }
+        .countdown-box { 
+            background: white;
+            padding: 25px; 
+            width: 110px; 
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        .countdown-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .countdown-box .number { 
+            font-family: var(--font-heading); 
+            font-size: 3.5rem; 
+            color: var(--accent-color); 
+            display: block;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .countdown-box .label { 
+            font-size: 0.85rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+        }
+
+        /* Кнопки с эффектами */
+        .btn {
+            display: inline-block; 
+            padding: 15px 40px; 
+            background-color: var(--accent-color); 
+            color: white;
+            text-decoration: none; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            font-size: 0.9rem;
+            border-radius: 4px; 
+            transition: all 0.3s ease; 
+            margin-top: 20px; 
+            border: none; 
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        .btn:hover { 
+            background-color: #6d5a43;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(138, 115, 85, 0.3);
+        }
+
+        /* Рамка для дресс-кода */
+        .dress-code-frame {
+            border: 3px solid #7a7f3d;
+            border-radius: 20px;
+            padding: 30px 40px;
+            display: block;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .dress-code-frame .section-title {
+            margin-top: 0;
+        }
+
+
+        /* Плавное появление секций */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .fade-in-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Адаптивность */
+        /* Планшеты и маленькие ноутбуки */
+        @media (max-width: 768px) {
+            section { padding: 60px 16px; }
+            .hero h1 { font-size: 2.8rem; }
+            .hero .date { font-size: 1.3rem; letter-spacing: 5px; }
+            .section-title { font-size: 2rem; }
+            .section-subtitle { font-size: 0.9rem; letter-spacing: 2px; margin-bottom: 30px; }
+
+            /* Оверлей */
+            .overlay-card { padding: 30px 20px 20px; }
+            .overlay-message h2 { font-size: 3rem; }
+            .overlay-message p { font-size: 0.95rem; }
+            .swipe-track { width: min(300px, 90%); height: 54px; }
+            .swipe-handle { width: 46px; height: 46px; }
+
+            /* Герой */
+            .hero { padding: 12px 12px 25px; }
+            .hero-text h1 { font-size: 2.8rem; }
+            .hero-text .hero-date { font-size: 1.4rem; }
+            .hero-image-frame { width: min(500px, 90%); } /* Уменьшена максимальная ширина */
+            .hero-image-frame img { border-radius: 16px; }
+
+            /* Календарь */
+            .calendar { flex-direction: column; align-items: center; gap: 15px; }
+            .calendar-day { width: 110px; padding: 20px; }
+            .calendar-day .day { font-size: 2.4rem; }
+
+            /* Тайминг */
+            .timeline-item { flex-direction: column; }
+            .timeline-time { margin-bottom: 10px; font-size: 1.6rem; }
+            .timeline { max-width: 100%; }
+
+            /* Обратный отсчёт */
+            .countdown { gap: 12px; }
+            .countdown-box { width: 80px; padding: 18px 10px; }
+            .countdown-box .number { font-size: 2.4rem; }
+            .countdown-box .label { font-size: 0.75rem; }
+
+            /* Дресс-код */
+            .dress-code-frame { padding: 20px 16px; }
+
+            /* Кнопки */
+            .btn { padding: 12px 30px; font-size: 0.85rem; letter-spacing: 1.5px; }
+
+            /* Анкета */
+            form { padding: 24px 16px !important; }
+        }
+
+        /* Телефоны (iPhone SE, маленькие Android) */
+        @media (max-width: 480px) {
+            section { padding: 40px 10px; }
+            .section-title { font-size: 1.7rem; }
+            .section-subtitle { font-size: 0.8rem; margin-bottom: 20px; }
+
+            /* Оверлей */
+            .overlay-card { padding: 22px 14px 14px; border-radius: 16px; }
+            .overlay-message h2 { font-size: 2.2rem; }
+            .overlay-message p { font-size: 0.85rem; letter-spacing: 1px; }
+            .swipe-track { width: min(240px, 90%); height: 48px; }
+            .swipe-label { font-size: 0.78rem; }
+            .swipe-handle { width: 40px; height: 40px; font-size: 0.95rem; }
+
+            /* Герой */
+            .hero { padding: 8px 8px 15px; } /* Уменьшены отступы */
+            .hero-text { margin-bottom: 10px; gap: 3px; } /* Уменьшены отступы и зазор */
+            .hero-text h1 { font-size: 2rem; letter-spacing: 1px; }
+            .hero-text .hero-date { font-size: 1.1rem; letter-spacing: 1.5px; }
+            .hero-image-frame { width: 100%; margin-top: 8px; } /* Убраны ограничения ширины и уменьшен отступ */
+            .hero-image-frame img { border-radius: 12px; }
+
+            /* Фон блока 1 */
+            .block-1 { min-height: 100vh; padding: 20px 0; background-position: center top; } /* Уменьшен отступ */
+
+            /* Календарь */
+            .calendar-day { width: 88px; padding: 12px; }
+            .calendar-day .month { font-size: 0.75rem; }
+            .calendar-day .day { font-size: 1.85rem; }
+
+            /* Тайминг */
+            .timeline { width: 100%; padding: 0 8px; }
+            .timeline-item { flex-direction: column; align-items: stretch; }
+            .timeline-time { font-size: 1.3rem; min-width: auto; margin-bottom: 10px; }
+            .timeline-text { border-left: none; padding-left: 0; }
+            .timeline-text h3 { font-size: 1.05rem; }
+            .timeline-text p { font-size: 0.9rem; }
+
+            /* Обратный отсчёт */
+            .countdown { flex-wrap: wrap; gap: 8px; justify-content: center; }
+            .countdown-box { width: 64px; padding: 12px 6px; border-radius: 10px; }
+            .countdown-box .number { font-size: 1.9rem; }
+            .countdown-box .label { font-size: 0.65rem; }
+
+            /* Дресс-код */
+            .dress-code-frame { padding: 14px 12px; border-radius: 14px; }
+            .dress-code-frame p { font-size: 0.95rem; }
+
+            /* Кнопки */
+            .btn { padding: 12px 20px; font-size: 0.8rem; letter-spacing: 1px; width: 100%; text-align: center; }
+
+            /* Анкета */
+            form { padding: 18px 12px !important; border-radius: 12px !important; }
+            form label { font-size: 0.95rem !important; }
+            form input[type="text"],
+            form textarea { padding: 12px !important; font-size: 0.9rem !important; }
+            form input[type="text"],
+            form textarea { width: 100%; }
+
+            /* Контакты */
+            .contacts h3 { font-size: 1.3rem; }
+            .contacts p { font-size: 1rem; }
+
+            /* Подвал */
+            footer { padding: 40px 12px !important; }
+            footer h2 { font-size: 1.6rem !important; }
+            footer p { font-size: 0.95rem !important; }
+        }
+
+        /* Очень маленькие экраны (iPhone SE 1st gen, 320px) */
+        @media (max-width: 360px) {
+            .section-title { font-size: 1.5rem; }
+            .hero-text h1 { font-size: 1.9rem; }
+            .hero-text .hero-date { font-size: 1rem; }
+            .overlay-message h2 { font-size: 2rem; }
+            .countdown-box { width: 62px; padding: 10px 4px; }
+            .countdown-box .number { font-size: 1.7rem; }
+            .calendar-day { width: 80px; padding: 12px; }
+            .calendar-day .day { font-size: 1.7rem; }
+        }
+
+        /* Декоративные анимированные линии */
+        .decorative-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .decorative-line {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .decorative-line svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .decorative-line path {
+            fill: none;
+            stroke: var(--accent-color);
+            stroke-width: 2;
+            opacity: 0.25;
+            stroke-linecap: round;
+        }
+
+        .line-1 { animation: lineFloat1 20s ease-in-out infinite; }
+        .line-2 { animation: lineFloat2 25s ease-in-out infinite; }
+        .line-3 { animation: lineFloat3 30s ease-in-out infinite; }
+        .line-4 { animation: lineFloat4 22s ease-in-out infinite; }
+        .line-5 { animation: lineFloat5 28s ease-in-out infinite; }
+
+        @keyframes lineFloat1 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(30px, -50px) rotate(2deg); }
+            50% { transform: translate(-20px, -100px) rotate(-1deg); }
+            75% { transform: translate(40px, -30px) rotate(3deg); }
+        }
+
+        @keyframes lineFloat2 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            30% { transform: translate(-40px, -60px) rotate(-2deg); }
+            60% { transform: translate(30px, -120px) rotate(2deg); }
+        }
+
+        @keyframes lineFloat3 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            40% { transform: translate(50px, -80px) rotate(3deg); }
+            80% { transform: translate(-30px, -40px) rotate(-2deg); }
+        }
+
+        @keyframes lineFloat4 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            35% { transform: translate(-35px, -70px) rotate(-3deg); }
+            70% { transform: translate(25px, -110px) rotate(1deg); }
+        }
+
+        @keyframes lineFloat5 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            45% { transform: translate(45px, -90px) rotate(2deg); }
+            90% { transform: translate(-25px, -50px) rotate(-1deg); }
+        }
+
+        /* Адаптивность для линий */
+        @media (max-width: 768px) {
+            .decorative-line path {
+                stroke-width: 1;
+                opacity: 0.1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .decorative-line path {
+                stroke-width: 0.8;
+                opacity: 0.08;
+            }
+        }
+    </style>
+</head>
+<body class="overlay-active">
+
+    <!-- Декоративные анимированные линии -->
+    <div class="decorative-lines">
+        <div class="decorative-line line-1">
+            <svg viewBox="0 0 1920 1080" preserveAspectRatio="none">
+                <path d="M-100,200 Q400,100 960,300 T2020,250" />
+            </svg>
+        </div>
+        <div class="decorative-line line-2">
+            <svg viewBox="0 0 1920 1080" preserveAspectRatio="none">
+                <path d="M-100,500 Q500,400 960,600 T2020,550" />
+            </svg>
+        </div>
+        <div class="decorative-line line-3">
+            <svg viewBox="0 0 1920 1080" preserveAspectRatio="none">
+                <path d="M-100,800 Q600,700 960,900 T2020,850" />
+            </svg>
+        </div>
+        <div class="decorative-line line-4">
+            <svg viewBox="0 0 1920 1080" preserveAspectRatio="none">
+                <path d="M-100,350 Q450,250 960,450 T2020,400" />
+            </svg>
+        </div>
+        <div class="decorative-line line-5">
+            <svg viewBox="0 0 1920 1080" preserveAspectRatio="none">
+                <path d="M-100,650 Q550,550 960,750 T2020,700" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="page-content">
+    <!-- Почтали блоки 1 -->
+    <div class="block block-1">
+        <!-- Блок 1: анимация со свайпом приглашения -->
+        <div id="envelopeOverlay" class="envelope-overlay">
+        <div class="overlay-photos">
+            <div class="polaroid polaroid-left">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80" alt="Photo">
+            </div>
+            <div class="polaroid polaroid-center">
+                <img src="https://images.unsplash.com/photo-1504198458649-31c1722653e1?auto=format&fit=crop&w=400&q=80" alt="Photo">
+            </div>
+            <div class="polaroid polaroid-right">
+                <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80" alt="Photo">
+            </div>
+        </div>
+        <div class="overlay-card">
+            <div class="overlay-message">
+                <h2>Приглашение на свадьбу</h2>
+            </div>
+            <div class="swipe-track" id="swipeTrack">
+                <div class="swipe-fill" id="swipeFill"></div>
+                <div class="swipe-label">Сдвиньте, чтобы открыть приглашение</div>
+                <div class="swipe-handle" id="swipeHandle" role="button" aria-label="Открыть приглашение">→</div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <div class="block block-2" style="position: relative;">
+        <!-- Блок 2: основная информация -->
+        <!-- Главный экран -->
+        <header class="hero" style="position: relative; z-index: 2; padding: 10px 10px 20px;"> /* Уменьшен отступ внизу */
+            <div class="hero-text">
+                <h1>Никита<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#6a6f2b" stroke-width="1.5" style="width: 48px; height: 48px; vertical-align: middle; margin: 0 8px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Екатерина</h1>
+                <div class="hero-date">05.09.2026</div>
+            </div>
+            <div class="hero-image-frame" style="margin-top: 15px; width: min(500px, 85%);"> /* Уменьшена ширина и добавлен отступ сверху */
+                <img src="assets/images/Фото 2.jpg" alt="Никита&Екатерина">
+            </div>
+        </header>
+    </div>
+
+    <!-- Приветствие -->
+    <section data-aos="fade-up" style="position: relative;">
+        <div style="position: relative; z-index: 2;">
+        <h2 class="section-title">Дорогие друзья!</h2>
+        <p style="font-size: 1.1rem; line-height: 1.8;">
+            Мы проводим с вами времени больше, чем с кем-либо.<br>
+            И вы, без сомнения, стали огромной частью нашей жизни.<br><br>
+            Поэтому мы будем безмерно счастливы видеть вас рядом в такой день. 
+            Ведь именно ваш смех, песни и танцы сделают нашу свадьбу незабываемой!
+        </p>
+        </div>
+    </section>
+
+    <!-- Дата -->
+    <section style="background-color: var(--light-bg); max-width: 100%; position: relative;" data-aos="fade-up">
+        <div style="max-width: 800px; margin: 0 auto; position: relative; z-index: 2;">
+            <h2 class="section-title">05.09.2026</h2>
+            <p class="section-subtitle">Save the date</p>
+            <div class="calendar">
+                <div class="calendar-day">
+                    <div class="month">Пятница</div>
+                    <div class="month">Сентябрь</div>
+                    <div class="day">04</div>
+                </div>
+                <div class="calendar-day active">
+                    <div class="month">Суббота</div>
+                    <div class="month">Сентябрь</div>
+                    <div class="day">05</div>
+                </div>
+                <div class="calendar-day">
+                    <div class="month">Воскресенье</div>
+                    <div class="month">Сентябрь</div>
+                    <div class="day">06</div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Место проведения -->
+    <section data-aos="fade-up" style="position: relative;">
+        <div style="position: relative; z-index: 2;">
+        <h2 class="section-title">Место проведения</h2>
+        <p class="section-subtitle">Save the place</p>
+        <h3 style="font-size: 2rem; margin-bottom: 10px;">Ресторан Мечта</h3>
+        <p style="font-size: 1.1rem; margin-bottom: 20px;">1 этаж</p>
+        <a href="https://yandex.ru/maps/org/mechta/1203193149/?ll=39.960241%2C43.419206&mode=search&sll=39.960241%2C43.419206&source=serp_navig&text=кафе%20мечта%20адлер&z=16" target="_blank" class="btn">Как добраться</a>
+        </div>
+    </section>
+
+    <!-- Тайминг -->
+    <section style="background-color: var(--light-bg); max-width: 100%; position: relative;" data-aos="fade-up">
+        <div style="max-width: 800px; margin: 0 auto; position: relative; z-index: 2;">
+            <h2 class="section-title">Тайминг</h2>
+            <p class="section-subtitle">Of the day</p>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-time">18:00</div>
+                    <div class="timeline-text"><h3>Сбор гостей и фуршет</h3></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-time">18:30</div>
+                    <div class="timeline-text">
+                        <h3>Бракосочетание</h3>
+                        <p>Самое трогательное событие этого вечера.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-time">19:30</div>
+                    <div class="timeline-text">
+                        <h3>Банкет и веселье</h3>
+                        <p>Ваши танцы и песни в караоке.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-time">23:00</div>
+                    <div class="timeline-text">
+                        <h3>Завершение вечера</h3>
+                        <p>Неизвестно…</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Дресс-код -->
+    <section data-aos="fade-up" style="position: relative;">
+        <div style="position: relative; z-index: 2;">
+        <div class="dress-code-frame">
+        <h2 class="section-title">Дресс-код</h2>
+        <p style="font-size: 1.1rem; line-height: 1.8; max-width: 600px; margin: 0 auto 30px;">
+            Нам будет приятно, если вы своими нарядами поддержите цветовую гамму нашего торжества.
+        </p>
+        </div>
+        <div style="display: flex; justify-content: center; gap: 0; flex-wrap: wrap; max-width: 700px; margin: 0 auto;">
+            <div style="width: 90px; height: 90px; border-radius: 50%; background: #000000; box-shadow: 0 10px 25px rgba(0,0,0,0.2); margin: 0 -20px; z-index: 1;"></div>
+            <div style="width: 90px; height: 90px; border-radius: 50%; background: #651d32; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin: 0 -20px; z-index: 2;"></div>
+            <div style="width: 90px; height: 90px; border-radius: 50%; background: #8a5d39; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin: 0 -20px; z-index: 3;"></div>
+            <div style="width: 90px; height: 90px; border-radius: 50%; background: #7a7f3d; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin: 0 -20px; z-index: 4;"></div>
+            <div style="width: 90px; height: 90px; border-radius: 50%; background: #d4a5a5; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin: 0 -20px; z-index: 5;"></div>
+            <div style="width: 90px; height: 90px; border-radius: 50%; background: #d8c4a1; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin: 0 -20px; z-index: 6;"></div>
+            <div style="width: 90px; height: 90px; border-radius: 50%; background: #ffebb3; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin: 0 -20px; z-index: 7;"></div>
+            <div style="width: 90px; height: 90px; border-radius: 50%; background: #ffffff; box-shadow: 0 10px 25px rgba(0,0,0,0.12); border: 1px solid #ddd; margin: 0 -20px; z-index: 8;"></div>
+        </div>
+        </div>
+    </section>
+
+    <!-- Обратный отсчет -->
+    <section style="background-color: var(--light-bg); max-width: 100%; position: relative;" data-aos="fade-up">
+        <div style="max-width: 800px; margin: 0 auto; position: relative; z-index: 2;">
+            <h2 class="section-title">До свадьбы осталось</h2>
+            <p class="section-subtitle">Waiting for you</p>
+            <div class="countdown" id="countdown">
+                <div class="countdown-box"><span class="number" id="days">00</span><span class="label">Дней</span></div>
+                <div class="countdown-box"><span class="number" id="hours">00</span><span class="label">Часов</span></div>
+                <div class="countdown-box"><span class="number" id="minutes">00</span><span class="label">Минут</span></div>
+                <div class="countdown-box"><span class="number" id="seconds">00</span><span class="label">Секунд</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Пожелания -->
+    <section data-aos="fade-up" style="position: relative;">
+        <div style="position: relative; z-index: 2;">
+        <h2 class="section-title">Пожелания</h2>
+        <p class="section-subtitle">Our wishes</p>
+        <p style="font-size: 1.1rem; line-height: 1.8; max-width: 600px; margin: 0 auto;">
+            Не ломайте голову над подарками! Ваши конверты помогут осуществить нашу мечту о переезде.<br><br>
+            Мы хотим, чтобы этот вечер стал незабываемым в наших и ваших воспоминаниях. Не сдерживайте себя в смехе, танцах и алкоголе. Наслаждайтесь вместе с нами этим прекрасным вечером!
+        </p>
+        </div>
+    </section>
+
+    <!-- Анкета гостя -->
+    <section style="background-color: var(--light-bg); max-width: 100%; position: relative;" data-aos="fade-up">
+        <div style="max-width: 800px; margin: 0 auto; position: relative; z-index: 2;">
+            <h2 class="section-title">Анкета гостя</h2>
+            <p style="font-size: 0.95rem; letter-spacing: 2px; text-transform: uppercase; color: #999; margin-bottom: 30px;">При заполнении указывайте Имя и Фамилию, чтоб мы не запутались</p>
+
+            <form id="guestForm" action="https://formspree.io/f/xaqzlvbl" method="POST" style="text-align: left; background: rgba(255,255,255,0.5); padding: 40px; border-radius: 15px;">
+                <input type="hidden" name="_honeypot" value="">
+                <input type="hidden" name="_captcha" value="false">
+
+                <!-- Имя и фамилия -->
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; font-family: var(--font-heading); font-size: 1.1rem; margin-bottom: 12px; letter-spacing: 1px; text-transform: uppercase;">Ваше имя и фамилия</label>
+                    <input type="text" name="name" placeholder="Введите ваше имя" required style="width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; font-family: var(--font-body);">
+                </div>
+
+                <!-- Будете ли вы присутствовать -->
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; font-family: var(--font-heading); font-size: 1.1rem; margin-bottom: 12px; letter-spacing: 1px; text-transform: uppercase;">Будете ли вы присутствовать</label>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <label style="display: flex; align-items: center; cursor: pointer; font-size: 1rem;">
+                            <input type="radio" name="attendance" value="С удовольствием приду!" style="margin-right: 12px; width: 20px; height: 20px; cursor: pointer;">
+                            С удовольствием приду!
+                        </label>
+                        <label style="display: flex; align-items: center; cursor: pointer; font-size: 1rem;">
+                            <input type="radio" name="attendance" value="К сожалению, не смогу" style="margin-right: 12px; width: 20px; height: 20px; cursor: pointer;">
+                            К сожалению, не смогу
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Количество сопровождающих -->
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; font-family: var(--font-heading); font-size: 1.1rem; margin-bottom: 12px; letter-spacing: 1px; text-transform: uppercase;">Если вы будете не одни, заполните поле ниже пожалуйста</label>
+                    <input type="text" name="companion_name" placeholder="Имя и фамилия сопровождающего" style="width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; font-family: var(--font-body);">
+                </div>
+
+                <!-- Напитки -->
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; font-family: var(--font-heading); font-size: 1.1rem; margin-bottom: 15px; letter-spacing: 1px; text-transform: uppercase;">Ваши предпочтения</label>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <label style="display: flex; align-items: center; cursor: pointer;"><input type="checkbox" name="drinks" value="Шампанское" style="margin-right: 10px; width: 18px; height: 18px; cursor: pointer;"> Шампанское</label>
+                        <label style="display: flex; align-items: center; cursor: pointer;"><input type="checkbox" name="drinks" value="Белое вино" style="margin-right: 10px; width: 18px; height: 18px; cursor: pointer;"> Белое вино</label>
+                        <label style="display: flex; align-items: center; cursor: pointer;"><input type="checkbox" name="drinks" value="Красное вино" style="margin-right: 10px; width: 18px; height: 18px; cursor: pointer;"> Красное вино</label>
+                        <label style="display: flex; align-items: center; cursor: pointer;"><input type="checkbox" name="drinks" value="Водка" style="margin-right: 10px; width: 18px; height: 18px; cursor: pointer;"> Водка</label>
+                        <label style="display: flex; align-items: center; cursor: pointer;"><input type="checkbox" name="drinks" value="Виски" style="margin-right: 10px; width: 18px; height: 18px; cursor: pointer;"> Виски</label>
+                    </div>
+                </div>
+
+                <!-- 2 день свадьбы -->
+                <div style="margin-bottom: 40px; padding: 25px; background: rgba(106, 111, 43, 0.08); border-radius: 12px; border-left: 4px solid var(--accent-color);">
+                    <label style="display: block; font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent-color);">2 день свадьбы</label>
+                    <p style="font-size: 1.05rem; line-height: 1.7; margin-bottom: 25px; color: var(--text-color);">
+                        На следующий день (6 сентября) мы приглашаем вас на отдых на природе. Это будет отличная возможность повеселиться и расслабиться в кругу близких людей. Приходите, если вы готовы к продолжению праздника!
+                    </p>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <button type="button" class="btn" style="flex: 1; min-width: 200px; background-color: #999;" onclick="document.getElementById('day2Attendance').value='Приду на второй день'; document.querySelector('[data-day2-yes]').style.background='#5a6024'; document.querySelector('[data-day2-no]').style.background='#999'; document.querySelector('[data-day2-yes]').style.boxShadow='0 5px 15px rgba(90, 96, 36, 0.4)'; document.querySelector('[data-day2-no]').style.boxShadow='0 5px 15px rgba(119, 119, 119, 0.4)';" data-day2-yes>Я приду</button>
+                        <button type="button" class="btn" style="flex: 1; min-width: 200px; background-color: #999;" onclick="document.getElementById('day2Attendance').value='Не смогу на второй день'; document.querySelector('[data-day2-no]').style.background='#5a6024'; document.querySelector('[data-day2-yes]').style.background='#999'; document.querySelector('[data-day2-no]').style.boxShadow='0 5px 15px rgba(90, 96, 36, 0.4)'; document.querySelector('[data-day2-yes]').style.boxShadow='0 5px 15px rgba(119, 119, 119, 0.4)';" data-day2-no>Не смогу</button>
+                    </div>
+                    <input type="hidden" name="day2_attendance" id="day2Attendance" value="">
+                </div>
+                
+                <!-- Кнопка отправки -->
+                <button type="submit" class="btn" style="width: 100%; text-align: center;">Отправить анкету</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer id="mainFooter" style="padding: 80px 20px; text-align: center; background-color: #3b2f24; color: white; position: relative; display: none;" data-aos="fade-up">
+        <div style="position: relative; z-index: 2;">
+        <h2 style="font-family: var(--font-heading); font-size: 2.5rem; margin-bottom: 20px; line-height: 1.1;">До скорой встречи!</h2>
+        <p style="font-size: 1.2rem; margin-bottom: 30px;">С любовью, Никита&amp;Екатерина</p>
+
+        <p style="margin-top: 40px; font-size: 0.8rem; color: #666;">Made with love</p>
+        </div>
+    </footer>
+    </div><!-- Конец page-content -->
+
+    <!-- Библиотека анимаций -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Отключаем автоматическое восстановление позиции при перезагрузке
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+        window.addEventListener('load', () => {
+            window.scrollTo(0, 0);
+        });
+        window.addEventListener('beforeunload', () => {
+            window.scrollTo(0, 0);
+        });
+
+        // Инициализация анимаций при скролле
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+
+        const overlay = document.getElementById('envelopeOverlay');
+        const swipeTrack = document.getElementById('swipeTrack');
+        const swipeHandle = document.getElementById('swipeHandle');
+        const swipeFill = document.getElementById('swipeFill');
+        let overlayOpen = false;
+        let dragStart = null;
+        let grabOffset = 0;
+
+        function openInvitation() {
+            if (overlayOpen) return;
+            overlayOpen = true;
+            overlay.classList.add('open');
+            // Плавно скрываем оверлей и прокручиваем к блоку 2
+            setTimeout(() => {
+                overlay.style.transition = 'opacity 0.6s ease';
+                overlay.style.opacity = '0';
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    overlay.style.opacity = '';
+                    document.body.classList.remove('overlay-active');
+                    // Прокрутка к блоку 2
+                    const block2 = document.querySelector('.block-2');
+                    if (block2) {
+                        block2.scrollIntoView({ behavior: 'smooth' });
+                    }
+                    // Запускаем анимацию текста после прокрутки
+                    setTimeout(() => {
+                        const heroName = document.querySelector('.hero-text h1');
+                        const heroDate = document.querySelector('.hero-text .hero-date');
+                        if (heroName) heroName.classList.add('animated');
+                        if (heroDate) heroDate.classList.add('animated');
+                    }, 600);
+                }, 600);
+            }, 300);
+        }
+
+        function resetSwipe() {
+            dragStart = null;
+            grabOffset = 0;
+            swipeHandle.style.left = '10px';
+            swipeFill.style.width = '0';
+        }
+
+        swipeHandle.addEventListener('pointerdown', (event) => {
+            dragStart = event.clientX;
+            const handleRect = swipeHandle.getBoundingClientRect();
+            // Запоминаем смещение курсора от левого края ползунка
+            grabOffset = event.clientX - handleRect.left;
+            swipeHandle.setPointerCapture(event.pointerId);
+            // Убираем transition на время.dragа для мгновенной реакции
+            swipeHandle.style.transition = 'none';
+        });
+
+        swipeHandle.addEventListener('pointermove', (event) => {
+            if (dragStart === null || overlayOpen) return;
+            const trackRect = swipeTrack.getBoundingClientRect();
+            const handleWidth = swipeHandle.offsetWidth;
+            // Максимальное значение left (от 10px до конца трека)
+            const maxLeft = trackRect.width - handleWidth - 10;
+            // Новая позиция left = позиция мыши в треке минус захват
+            const newLeft = Math.min(Math.max(10, event.clientX - trackRect.left - grabOffset + 10), maxLeft);
+            swipeHandle.style.left = `${newLeft}px`;
+            swipeFill.style.width = `${newLeft - 10 + handleWidth / 2}px`;
+            // Проверка достижения конца (70% от максимального пути)
+            if (newLeft >= maxLeft * 0.7 + 10) {
+                openInvitation();
+            }
+        });
+
+        swipeHandle.addEventListener('pointerup', () => {
+            if (!overlayOpen) {
+                swipeHandle.style.transition = 'transform 0.25s ease, left 0.25s ease';
+                resetSwipe();
+            }
+        });
+        swipeHandle.addEventListener('pointercancel', () => {
+            swipeHandle.style.transition = 'transform 0.25s ease, left 0.25s ease';
+            resetSwipe();
+        });
+        swipeHandle.addEventListener('pointerleave', () => {
+            if (!overlayOpen) {
+                swipeHandle.style.transition = 'transform 0.25s ease, left 0.25s ease';
+                resetSwipe();
+            }
+        });
+        swipeTrack.addEventListener('click', () => {
+            if (!overlayOpen) openInvitation();
+        });
+
+        // Обратный отсчет
+        const weddingDate = new Date("Sep 05, 2026 18:00:00").getTime();
+
+        const countdownFunction = setInterval(function() {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days < 10 ? '0' + days : days;
+            document.getElementById("hours").innerText = hours < 10 ? '0' + hours : hours;
+            document.getElementById("minutes").innerText = minutes < 10 ? '0' + minutes : minutes;
+            document.getElementById("seconds").innerText = seconds < 10 ? '0' + seconds : seconds;
+
+            if (distance < 0) {
+                clearInterval(countdownFunction);
+                document.getElementById("countdown").innerHTML = "<h3 style='color: white;'>Свадьба уже началась!</h3>";
+            }
+        }, 1000);
+
+        // Параллакс-эффект для главного экрана
+        const hero = document.querySelector('.hero');
+        window.addEventListener('scroll', function() {
+            if (!hero) return;
+            const scrolled = window.pageYOffset;
+            const maxTranslate = Math.min(scrolled * 0.15, 40);
+            if (scrolled < hero.offsetHeight) {
+                hero.style.transform = 'translateY(' + maxTranslate + 'px)';
+            } else {
+                hero.style.transform = 'translateY(0)';
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const guestForm = document.getElementById('guestForm');
+            const mainFooter = document.getElementById('mainFooter');
+
+            if (!guestForm) {
+                console.error('Форма гостя (guestForm) не найдена.');
+                return;
+            }
+
+            guestForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                console.log('Отправка формы через Formspree...');
+
+                const submitBtn = guestForm.querySelector('[type="submit"]');
+                if (submitBtn) submitBtn.disabled = true;
+
+                // Отправляем форму через Formspree
+                const formData = new FormData(guestForm);
+                
+                fetch(guestForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => {
+                    console.log('Ответ от сервера:', response.status);
+                    if (response.ok) {
+                        console.log('Форма успешно отправлена!');
+                        guestForm.reset();
+                        if (submitBtn) submitBtn.disabled = false;
+
+                        mainFooter.style.display = 'block';
+                        mainFooter.style.opacity = '0';
+                        mainFooter.style.transition = 'opacity 0.8s ease';
+                        setTimeout(() => { mainFooter.style.opacity = '1'; }, 100);
+                        setTimeout(() => { window.scrollTo({ top: mainFooter.offsetTop, behavior: 'smooth' }); }, 300);
+                        alert('✅ Спасибо! Ваша анкета успешно отправлена!\n\nПисьмо отправлено на: svadiba05.09.26@mail.ru');
+                    } else {
+                        throw new Error('Ошибка при отправке: ' + response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка отправки:', error);
+                    if (submitBtn) submitBtn.disabled = false;
+                    alert('❌ Произошла ошибка при отправке.\nПожалуйста, попробуйте еще раз или свяжитесь с организаторами напрямую.');
+                });
+            });
+        });
+
+        // Параллакс-эффект для декоративных линий при скролле
+        const decorativeLines = document.querySelectorAll('.decorative-line');
+        let ticking = false;
+
+        function updateLinesOnScroll() {
+            const scrollY = window.pageYOffset;
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const scrollPercent = scrollY / (documentHeight - windowHeight);
+
+            decorativeLines.forEach((line, index) => {
+                // Разная скорость для каждой линии (параллакс слои)
+                const speed = (index + 1) * 0.15;
+                const yOffset = scrollY * speed;
+                
+                // Базовая непрозрачность с лёгким мерцанием при скролле
+                const opacity = 0.2 + Math.sin(scrollY * 0.002 + index) * 0.05;
+                
+                line.style.transform = `translateY(${-yOffset}px)`;
+                line.style.opacity = opacity;
+            });
+
+            ticking = false;
+        }
+
+        function requestTick() {
+            if (!ticking) {
+                window.requestAnimationFrame(updateLinesOnScroll);
+                ticking = true;
+            }
+        }
+
+        // Слушаем событие скролла с оптимизацией через requestAnimationFrame
+        window.addEventListener('scroll', requestTick, { passive: true });
+
+        // Инициализация начального состояния
+        updateLinesOnScroll();
+    </script>
+</body>
+</html>
